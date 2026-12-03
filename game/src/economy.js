@@ -23,6 +23,15 @@ export function priceCurveText(flower) {
   return `${flower.name} ${parts.join(' · ')} — SWEET SPOT $${flower.sweetSpot}`;
 }
 
+/** The same curve without the flower's name, for rows that already print it. */
+export function priceCurveShort(flower) {
+  const parts = Object.keys(flower.demand)
+    .map(Number)
+    .sort((a, b) => a - b)
+    .map((p) => `$${p} → ${flower.demand[p]}`);
+  return `${parts.join(' · ')} — SWEET SPOT $${flower.sweetSpot}`;
+}
+
 /** Revenue of one flower's canonical sale: bunches x price. */
 export function flowerRevenue(flower) {
   return flower.sold * flower.price;

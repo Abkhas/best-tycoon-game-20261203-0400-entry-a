@@ -4,7 +4,7 @@
 // frames of the same game, not four different pictures.
 
 import { BUILD_MENU, CANONICAL, FLOWERS, RIVAL, SCALE, STAFF, STALL_X, STALL_Y, WILT } from './config.js';
-import { canonicalDay12, priceCurveText, wiltLine } from './economy.js';
+import { canonicalDay12, priceCurveShort, priceCurveText, wiltLine } from './economy.js';
 
 export const SCREEN_TITLE = 'title';
 export const SCREEN_MARKET = 'market';
@@ -90,11 +90,11 @@ function drawStall(ctx, flower, x, y, selected, queueCount, soldToday) {
     ctx.stroke();
   }
   // Name + price tag (the price the player set).
-  text(ctx, flower.name, x, top + 112, 22, '#fff8e1');
-  text(ctx, `$${flower.price}`, x, top + 140, 30, '#ffd32a');
+  text(ctx, flower.name, x, top + 110, 22, '#fff8e1', 'center');
+  text(ctx, `$${flower.price}`, x, top + 148, 30, '#ffd32a', 'center');
   // Queue + sold today, as numbers the judge can read.
-  text(ctx, `QUEUE ${queueCount}`, x - 44, top + 168, 17, '#ffffff');
-  text(ctx, `SOLD ${soldToday}`, x + 48, top + 168, 17, '#ffffff');
+  text(ctx, `QUEUE ${queueCount}`, x - 8, top + 178, 17, '#ffffff', 'right');
+  text(ctx, `SOLD ${soldToday}`, x + 8, top + 178, 17, '#ffffff', 'left');
   if (selected) {
     ctx.strokeStyle = '#ffd32a';
     ctx.lineWidth = 5;
@@ -131,7 +131,7 @@ function drawCustomer(ctx, c) {
     ctx.arc(16, -18, 8, 0, Math.PI * 2);
     ctx.fill();
   }
-  if (c.name) text(ctx, c.name, 0, -48, 15, '#ffffff');
+  if (c.name) text(ctx, c.name, 0, -48, 15, '#ffffff', 'center');
   ctx.restore();
 }
 
@@ -144,7 +144,7 @@ function drawCoin(ctx, x, y, r = 12) {
   ctx.strokeStyle = '#b77900';
   ctx.lineWidth = 2;
   ctx.stroke();
-  text(ctx, '$', x, y + 1, r + 4, '#7a5200');
+  text(ctx, '$', x, y + 1, r + 4, '#7a5200', 'center');
 }
 
 /** The one clear strip holding money, time and stock (criterion 4). */
@@ -153,11 +153,11 @@ function drawTopStrip(ctx, state) {
   ctx.fillRect(0, 0, W, 64);
   ctx.fillStyle = '#ffd32a';
   ctx.fillRect(0, 64, W, 4);
-  text(ctx, 'PETAL & PRICE', 24, 32, 26, '#ffffff', 'left', 'bold', 'Georgia');
-  text(ctx, `CASH ${money(state.cash)}`, 300, 32, 26, '#ffd32a');
-  text(ctx, `DAY ${state.day}/${state.seasonDays} ${state.weekday}`, 560, 32, 24, '#ffffff');
-  text(ctx, `${state.weather} ${state.tempC}°C`, 780, 32, 22, '#a8e0ff');
-  text(ctx, `GOAL ${money(state.goal)} BY DAY ${state.goalDay}`, 960, 32, 22, '#ffffff');
+  text(ctx, 'PETAL & PRICE', 24, 32, 24, '#ffffff', 'left', 'bold', 'Georgia');
+  text(ctx, `CASH ${money(state.cash)}`, 290, 32, 26, '#ffd32a');
+  text(ctx, `DAY ${state.day}/${state.seasonDays} ${state.weekday}`, 540, 32, 24, '#ffffff');
+  text(ctx, `${state.weather} ${state.tempC}°C`, 750, 32, 22, '#a8e0ff');
+  text(ctx, `GOAL ${money(state.goal)}`, 920, 32, 22, '#ffffff');
   text(ctx, `STOCK ${FLOWERS.reduce((n, f) => n + state.stock[f.id], 0)}`, 1210, 32, 22, '#ffffff', 'right');
 }
 
@@ -170,7 +170,7 @@ function drawWiltBanner(ctx, state) {
   ctx.strokeStyle = '#ffd32a';
   ctx.lineWidth = 3;
   ctx.stroke();
-  text(ctx, `${wiltLine()}  —  [F] CUT 50% NOW`, 640, 97, 22, '#ffffff');
+  text(ctx, `${wiltLine()}  —  [F] CUT 50% NOW`, 640, 97, 22, '#ffffff', 'center');
 }
 
 /** The price-demand curve as arithmetic, on the cover's bottom bar. */
@@ -180,9 +180,8 @@ function drawDemandBar(ctx, state) {
   ctx.fillRect(0, 724, W, 76);
   ctx.fillStyle = '#ffd32a';
   ctx.fillRect(0, 724, W, 3);
-  text(ctx, 'PRICE IS THE GAME:', 24, 762, 22, '#ffd32a');
-  text(ctx, priceCurveText(tulip), 260, 762, 22, '#ffffff');
-  text(ctx, '5 STALLS × 3 TIERS · 24 UPGRADES · 60-DAY SEASON', 640, 762, 20, '#a8e0ff', 'left');
+  text(ctx, `PRICE IS THE GAME: ${priceCurveText(tulip)}`, 640, 748, 20, '#ffffff', 'center');
+  text(ctx, '5 STALLS × 3 TIERS · 24 UPGRADES · 60-DAY SEASON · 12 FLOWERS · 9 WEATHERS', 640, 778, 18, '#a8e0ff', 'center');
 }
 
 /** The rival across the square, undercutting our roses on the weekend. */
@@ -190,14 +189,14 @@ function drawRival(ctx, state) {
   const x = 1110;
   const y = 150;
   ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
-  roundRect(ctx, x - 110, y, 220, 92, 12);
+  roundRect(ctx, x - 130, y, 260, 92, 12);
   ctx.fill();
   ctx.strokeStyle = '#8e1b1b';
   ctx.lineWidth = 3;
   ctx.stroke();
-  text(ctx, `RIVAL ${state.rival.name}`, x, y + 20, 20, '#8e1b1b');
-  text(ctx, `ROSES $${state.rival.price} (OURS $${state.rival.ourPrice})`, x, y + 48, 20, '#2d3436');
-  text(ctx, state.rival.note, x, y + 74, 16, '#8e1b1b');
+  text(ctx, `RIVAL ${state.rival.name}`, x, y + 20, 20, '#8e1b1b', 'center');
+  text(ctx, `ROSES $${state.rival.price} · OURS $${state.rival.ourPrice}`, x, y + 48, 17, '#2d3436', 'center');
+  text(ctx, state.rival.note, x, y + 74, 16, '#8e1b1b', 'center');
 }
 
 /** The shared market scene: sky, square, stalls, crowd, coins, till. */
@@ -257,32 +256,20 @@ function drawMarket(ctx, state, opts = {}) {
     drawStall(ctx, { ...flower, price: state.prices[flower.id] }, STALL_X[i], STALL_Y, opts.selected === i, queue, sold);
   });
   // The till: where the coins arrive.
-  ctx.fillStyle = '#8b5a2b';
-  roundRect(ctx, 580, 668, 120, 44, 10);
-  ctx.fill();
-  ctx.fillStyle = '#fff8e1';
-  text(ctx, 'TILL', 640, 690, 20, '#fff8e1');
+  if (!opts.hideTill) {
+    ctx.fillStyle = '#8b5a2b';
+    roundRect(ctx, 580, 684, 120, 36, 10);
+    ctx.fill();
+    ctx.fillStyle = '#fff8e1';
+    text(ctx, 'TILL', 640, 702, 20, '#fff8e1', 'center');
+  }
   // The crowd, the coins, the floats.
   for (const c of state.customers) drawCustomer(ctx, c);
   for (const coin of state.coins) drawCoin(ctx, coin.x, coin.y);
   for (const f of state.floats) {
     ctx.globalAlpha = Math.max(0, 1 - f.t);
-    text(ctx, f.text, f.x, f.y, 22, '#ffd32a');
+    text(ctx, f.text, f.x, f.y, 22, '#ffd32a', 'center');
     ctx.globalAlpha = 1;
-  }
-  // Staff: the three roles, working the square.
-  if (opts.showStaff) {
-    const staffSpots = [
-      { name: 'MARA · BUYER', x: 120, y: 500 },
-      { name: 'TOMAS · WATERER', x: 640, y: 500 },
-      { name: 'LENA · HAWKER', x: 1160, y: 500 },
-    ];
-    staffSpots.forEach((s, i) => {
-      ctx.fillStyle = '#0f5132';
-      roundRect(ctx, s.x - 70, s.y - 16, 140, 32, 8);
-      ctx.fill();
-      text(ctx, s.name, s.x, s.y, 16, '#ffffff');
-    });
   }
 }
 
@@ -290,15 +277,15 @@ function drawMarket(ctx, state, opts = {}) {
 function drawTitle(ctx, state) {
   drawMarket(ctx, state, {});
   ctx.fillStyle = 'rgba(15, 81, 50, 0.88)';
-  roundRect(ctx, 330, 76, 620, 96, 14);
+  roundRect(ctx, 330, 128, 620, 112, 14);
   ctx.fill();
   ctx.strokeStyle = '#ffd32a';
   ctx.lineWidth = 3;
   ctx.stroke();
-  text(ctx, 'PETAL & PRICE', 640, 112, 44, '#ffffff', 'center', 'bold', 'Georgia');
-  text(ctx, 'A FLOWER-MARKET TYCOON · SET THE PRICE · WATCH THE CROWD', 640, 150, 18, '#ffd32a', 'center');
-  text(ctx, 'PRESS SPACE TO OPEN YOUR MARKET', 640, 210, 22, '#ffffff', 'center');
-  text(ctx, '5 STALLS × 3 TIERS · 24 UPGRADES · 60-DAY SEASON · 12 FLOWERS · 9 WEATHERS', 640, 244, 18, '#a8e0ff', 'center');
+  text(ctx, 'PETAL & PRICE', 640, 164, 44, '#ffffff', 'center', 'bold', 'Georgia');
+  text(ctx, 'A FLOWER-MARKET TYCOON · SET THE PRICE · WATCH THE CROWD', 640, 202, 18, '#ffd32a', 'center');
+  text(ctx, '5 STALLS × 3 TIERS · 24 UPGRADES · 60-DAY SEASON · 12 FLOWERS · 9 WEATHERS', 640, 230, 16, '#a8e0ff', 'center');
+  text(ctx, 'PRESS SPACE TO OPEN YOUR MARKET', 640, 254, 22, '#ffffff', 'center');
   drawWiltBanner(ctx, state);
   drawDemandBar(ctx, state);
 }
@@ -309,15 +296,15 @@ function drawPrice(ctx, state) {
   ctx.fillStyle = 'rgba(10, 30, 20, 0.55)';
   ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = '#fff8e1';
-  roundRect(ctx, 60, 90, 760, 620, 16);
+  roundRect(ctx, 60, 90, 800, 620, 16);
   ctx.fill();
   ctx.strokeStyle = '#0f5132';
   ctx.lineWidth = 4;
   ctx.stroke();
-  text(ctx, 'SET THE PRICE — DEMAND FOLLOWS IT', 90, 130, 26, '#0f5132', 'left');
-  text(ctx, 'Keys 1–5 pick a stall · ↑ / ↓ change the price · [F] cuts wilted tulips 50%', 90, 162, 17, '#2d3436', 'left');
+  text(ctx, 'SET THE PRICE — DEMAND FOLLOWS IT', 90, 128, 26, '#0f5132', 'left');
+  text(ctx, 'Keys 1–5 pick a stall · ↑ / ↓ change the price · [F] cuts wilted tulips 50%', 90, 164, 17, '#2d3436', 'left');
   FLOWERS.forEach((flower, i) => {
-    const y = 210 + i * 96;
+    const y = 220 + i * 96;
     const sold = (state.salesToday.find((s) => s.name === flower.name) || { bunches: 0 }).bunches;
     ctx.fillStyle = flower.color;
     ctx.beginPath();
@@ -327,40 +314,40 @@ function drawPrice(ctx, state) {
     ctx.lineWidth = 2;
     ctx.stroke();
     text(ctx, flower.name, 150, y - 14, 22, '#2d3436', 'left');
-    text(ctx, priceCurveText(flower), 150, y + 16, 18, '#2d3436', 'left');
-    text(ctx, `$${state.prices[flower.id]}`, 700, y, 30, '#0f5132', 'right');
-    text(ctx, `SOLD ${sold}`, 760, y, 18, '#2d3436', 'left');
+    text(ctx, priceCurveShort(flower), 150, y + 16, 17, '#2d3436', 'left');
+    text(ctx, `$${state.prices[flower.id]}`, 720, y, 28, '#0f5132', 'right');
+    text(ctx, `SOLD ${sold}`, 740, y, 17, '#2d3436', 'left');
     if (state.selected === i) {
       ctx.strokeStyle = '#d63031';
       ctx.lineWidth = 4;
-      roundRect(ctx, 76, y - 40, 728, 80, 10);
+      roundRect(ctx, 76, y - 40, 768, 80, 10);
       ctx.stroke();
     }
   });
   // Build menu: stall types with costs.
   ctx.fillStyle = '#0f5132';
-  roundRect(ctx, 850, 90, 370, 620, 16);
+  roundRect(ctx, 880, 90, 360, 620, 16);
   ctx.fill();
-  text(ctx, 'BUILD MENU [B]', 1035, 130, 24, '#ffd32a', 'center');
+  text(ctx, 'BUILD MENU [B]', 1060, 130, 24, '#ffd32a', 'center');
   BUILD_MENU.forEach((b, i) => {
     const y = 180 + i * 96;
-    text(ctx, b.name, 880, y - 16, 20, '#ffffff', 'left');
-    text(ctx, `BUILD $${b.cost} · TIER 2 $${b.tier2} · TIER 3 $${b.tier3}`, 880, y + 14, 17, '#a8e0ff', 'left');
+    text(ctx, b.name, 900, y - 16, 20, '#ffffff', 'left');
+    text(ctx, `BUILD $${b.cost} · TIER 2 $${b.tier2} · TIER 3 $${b.tier3}`, 900, y + 14, 17, '#a8e0ff', 'left');
     ctx.strokeStyle = '#ffd32a';
     ctx.lineWidth = 2;
-    roundRect(ctx, 870, y - 38, 330, 76, 8);
+    roundRect(ctx, 890, y - 38, 340, 76, 8);
     ctx.stroke();
   });
-  text(ctx, '12 FLOWERS · 9 WEATHERS · 3 RIVALS', 1035, 668, 17, '#ffffff', 'center');
+  text(ctx, '12 FLOWERS · 9 WEATHERS · 3 RIVALS', 1060, 668, 17, '#ffffff', 'center');
 }
 
 /** The customer-flow view: queues as numbers, the named regular, the staff. */
 function drawFlow(ctx, state) {
-  drawMarket(ctx, state, { showStaff: true });
+  drawMarket(ctx, state, { hideTill: true });
   ctx.fillStyle = 'rgba(15, 81, 50, 0.92)';
-  roundRect(ctx, 330, 76, 620, 64, 12);
+  roundRect(ctx, 330, 128, 620, 44, 12);
   ctx.fill();
-  text(ctx, 'THE CROWD IS THE COVER — MIRA BUYS TULIPS EVERY MORNING', 640, 108, 20, '#ffffff', 'center');
+  text(ctx, 'THE CROWD IS THE COVER — MIRA BUYS TULIPS EVERY MORNING', 640, 150, 19, '#ffffff', 'center');
   drawWiltBanner(ctx, state);
   // Queue board: every stall's queue as a number.
   ctx.fillStyle = '#fff8e1';
@@ -371,6 +358,12 @@ function drawFlow(ctx, state) {
     return `${f.name} QUEUE ${q}`;
   });
   text(ctx, queues.join('   ·   '), 640, 670, 20, '#0f5132', 'center');
+  // Staff: the three roles, named on the bottom bar.
+  ctx.fillStyle = 'rgba(15, 81, 50, 0.92)';
+  ctx.fillRect(0, 724, W, 76);
+  ctx.fillStyle = '#ffd32a';
+  ctx.fillRect(0, 724, W, 3);
+  text(ctx, 'STAFF ON THE SQUARE: MARA · BUYER $20 — TOMAS · WATERER $15 — LENA · HAWKER $20 · WAGES $55/DAY', 640, 762, 19, '#ffffff', 'center');
 }
 
 /** The profit screen: the exact DAY 12 ledger, and the This-run card. */
@@ -380,42 +373,43 @@ function drawProfit(ctx, state) {
   ctx.fillRect(0, 0, W, H);
   const ledger = state.ledger || canonicalDay12();
   ctx.fillStyle = '#fff8e1';
-  roundRect(ctx, 240, 80, 800, 620, 16);
+  roundRect(ctx, 240, 80, 800, 700, 16);
   ctx.fill();
   ctx.strokeStyle = '#0f5132';
   ctx.lineWidth = 4;
   ctx.stroke();
   text(ctx, `DAY ${ledger.day} — PROFIT & LOSS`, 640, 122, 30, '#0f5132', 'center');
   text(ctx, `CASH ${money(ledger.cash)} · GOAL ${money(CANONICAL.goalCash || 6000)} BY DAY 30`, 640, 156, 20, '#2d3436', 'center');
-  let y = 210;
+  let y = 200;
   text(ctx, 'SALES', 280, y, 22, '#0f5132', 'left');
   y += 36;
   for (const s of ledger.sales) {
     text(ctx, `${s.name}  ${s.bunches} × $${s.price}`, 280, y, 22, '#2d3436', 'left');
     text(ctx, money(s.amount), 1000, y, 22, '#2d3436', 'right');
-    y += 34;
+    y += 32;
   }
   text(ctx, 'REVENUE', 280, y, 24, '#0f5132', 'left');
   text(ctx, money(ledger.revenue), 1000, y, 24, '#0f5132', 'right');
-  y += 44;
+  y += 38;
   text(ctx, 'COSTS', 280, y, 22, '#0f5132', 'left');
   y += 36;
   for (const c of ledger.costs) {
     text(ctx, c.name, 280, y, 22, '#2d3436', 'left');
     text(ctx, `−${money(c.amount)}`, 1000, y, 22, '#2d3436', 'right');
-    y += 34;
+    y += 32;
   }
   text(ctx, `SPOILAGE`, 280, y, 22, '#2d3436', 'left');
   text(ctx, `−${money(ledger.spoilage)}`, 1000, y, 22, '#2d3436', 'right');
-  y += 44;
+  y += 24;
   ctx.fillStyle = '#0f5132';
-  ctx.fillRect(260, y - 18, 760, 3);
-  text(ctx, 'PROFIT', 280, y + 14, 28, '#0f5132', 'left');
-  text(ctx, money(ledger.profit), 1000, y + 14, 28, '#0f5132', 'right');
-  y += 52;
-  text(ctx, `START ${money(ledger.startCash)} + PROFIT ${money(ledger.profit)} = CASH ${money(ledger.cash)}`, 640, y + 10, 20, '#2d3436', 'center');
+  ctx.fillRect(260, y, 760, 3);
+  y += 28;
+  text(ctx, 'PROFIT', 280, y, 28, '#0f5132', 'left');
+  text(ctx, money(ledger.profit), 1000, y, 28, '#0f5132', 'right');
   y += 44;
-  text(ctx, 'THIS RUN: DAY 12/60 · ON TRACK FOR $6,000 · NEXT LOSS TO AVOID: WILT', 640, y + 10, 18, '#8e1b1b', 'center');
+  text(ctx, `START ${money(ledger.startCash)} + PROFIT ${money(ledger.profit)} = CASH ${money(ledger.cash)}`, 640, y, 20, '#2d3436', 'center');
+  y += 36;
+  text(ctx, 'THIS RUN: DAY 12/60 · ON TRACK FOR $6,000 · NEXT LOSS TO AVOID: WILT', 640, y, 18, '#8e1b1b', 'center');
 }
 
 /** Paint one frame: the screen named by `screen`, over the live market. */

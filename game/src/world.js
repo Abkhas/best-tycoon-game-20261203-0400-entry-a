@@ -4,7 +4,7 @@
 // DAY 12 save exactly, so the frame the judge sees is a frame the game
 // really reaches.
 
-import { BUILD_MENU, CANONICAL, FLOWERS, RIVAL, STAFF, STEP, WILT } from './config.js';
+import { BUILD_MENU, CANONICAL, FLOWERS, RIVAL, STAFF, STALL_X, STALL_Y, STEP, WILT } from './config.js';
 import { canonicalDay12, demandFor, wiltCut } from './economy.js';
 
 export const EVENT_SALE = 1;
@@ -13,10 +13,6 @@ export const EVENT_DAY_END = 4;
 
 /** Seconds of play in one market day. */
 export const DAY_SECONDS = 90;
-
-/** Where the five stalls stand in the square (x centres, y of the counter). */
-export const STALL_X = [190, 420, 650, 880, 1110];
-export const STALL_Y = 430;
 
 /** A customer: walks in from the gate, queues at a stall, buys, leaves. */
 function makeCustomer(random, id, flower) {
@@ -76,7 +72,9 @@ export function createWorld(random) {
   return {
     state: world,
     reset() {
-      const fresh = createWorld(random);
+      // A fresh state, written into this same object so every method that
+      // closes over it keeps pointing at the live state.
+      const fresh = createWorld(random).state;
       Object.keys(world).forEach((k) => delete world[k]);
       Object.assign(world, fresh);
     },
@@ -104,16 +102,16 @@ export function createWorld(random) {
       // A morning crowd, staged: MIRA at the tulips, the rest spread over
       // the stalls, two queuing, one leaving with a bunch.
       const plan = [
-        { name: 'MIRA', flower: 'tulip', x: 150, y: 560, state: 'buying', queue: 0 },
-        { name: 'SARI', flower: 'rose', x: 380, y: 590, state: 'walking', queue: 0 },
-        { name: 'BUDI', flower: 'sunflower', x: 840, y: 600, state: 'walking', queue: 0 },
-        { name: 'AYU', flower: 'lavender', x: 620, y: 575, state: 'queue', queue: 2 },
-        { name: 'DEWI', flower: 'daisy', x: 1080, y: 585, state: 'queue', queue: 1 },
-        { name: 'RINA', flower: 'tulip', x: 210, y: 610, state: 'walking', queue: 0 },
-        { name: 'AGUS', flower: 'rose', x: 470, y: 620, state: 'walking', queue: 0 },
-        { name: 'LINA', flower: 'sunflower', x: 920, y: 570, state: 'buying', queue: 0 },
-        { name: 'PUTRI', flower: 'daisy', x: 1150, y: 615, state: 'walking', queue: 0 },
-        { name: 'EKO', flower: 'lavender', x: 690, y: 625, state: 'walking', queue: 0 },
+        { name: 'MIRA', flower: 'tulip', x: 150, y: 610, state: 'buying', queue: 0 },
+        { name: 'SARI', flower: 'rose', x: 380, y: 630, state: 'walking', queue: 0 },
+        { name: 'BUDI', flower: 'sunflower', x: 840, y: 640, state: 'walking', queue: 0 },
+        { name: 'AYU', flower: 'lavender', x: 620, y: 615, state: 'queue', queue: 2 },
+        { name: 'DEWI', flower: 'daisy', x: 1080, y: 625, state: 'queue', queue: 1 },
+        { name: 'RINA', flower: 'tulip', x: 210, y: 650, state: 'walking', queue: 0 },
+        { name: 'AGUS', flower: 'rose', x: 470, y: 660, state: 'walking', queue: 0 },
+        { name: 'LINA', flower: 'sunflower', x: 920, y: 610, state: 'buying', queue: 0 },
+        { name: 'PUTRI', flower: 'daisy', x: 1150, y: 650, state: 'walking', queue: 0 },
+        { name: 'EKO', flower: 'lavender', x: 690, y: 665, state: 'walking', queue: 0 },
       ];
       plan.forEach((p, i) => {
         const c = makeCustomer(r, i, p.flower);
@@ -125,15 +123,15 @@ export function createWorld(random) {
       world.regular.arrived = true;
       // Coins mid-flight to the till, and a few fresh +$ floats.
       world.coins = [
-        { x: 300, y: 520, tx: 640, ty: 690, t: 0.35, amount: 4 },
-        { x: 520, y: 540, tx: 640, ty: 690, t: 0.6, amount: 6 },
-        { x: 760, y: 510, tx: 640, ty: 690, t: 0.2, amount: 7 },
-        { x: 980, y: 530, tx: 640, ty: 690, t: 0.8, amount: 3 },
+        { x: 300, y: 580, tx: 640, ty: 702, t: 0.35, amount: 4 },
+        { x: 520, y: 600, tx: 640, ty: 702, t: 0.6, amount: 6 },
+        { x: 760, y: 570, tx: 640, ty: 702, t: 0.2, amount: 7 },
+        { x: 980, y: 590, tx: 640, ty: 702, t: 0.8, amount: 3 },
       ];
       world.floats = [
-        { x: 190, y: 470, text: '+$4', t: 0 },
-        { x: 650, y: 470, text: '+$5', t: 0.4 },
-        { x: 1110, y: 470, text: '+$3', t: 0.7 },
+        { x: 250, y: 540, text: '+$4', t: 0 },
+        { x: 700, y: 540, text: '+$5', t: 0.4 },
+        { x: 1150, y: 540, text: '+$3', t: 0.7 },
       ];
     },
     /** One fixed step of the live market. `input` is the action flags for
@@ -196,7 +194,7 @@ export function createWorld(random) {
             } else {
               world.salesToday.push({ name: flower.name, bunches: 1, price, amount: price });
             }
-            world.coins.push({ x: c.x, y: c.y - 20, tx: 640, ty: 690, t: 0, amount: price });
+            world.coins.push({ x: c.x, y: c.y - 20, tx: 640, ty: 702, t: 0, amount: price });
             world.floats.push({ x: c.x, y: c.y - 46, text: `+$${price}`, t: 0 });
             events |= EVENT_SALE;
           }

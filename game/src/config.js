@@ -110,3 +110,7 @@ export const WEATHERS = ['SUNNY', 'BREEZY', 'CLOUDY', 'WARM', 'COOL', 'DRIZZLE',
 
 /** The fixed timestep the world advances in. */
 export const STEP = 1 / 60;
+
+/** Where the five stalls stand in the square (x centres, y of the counter). */
+export const STALL_X = [190, 420, 650, 880, 1110];
+export const STALL_Y = 430;
